@@ -2,1038 +2,463 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
     <title>Dienstplan Konverter</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="./manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
-    <link rel="apple-touch-icon" href="icon.svg">
-    <link rel="icon" href="icon.svg" type="image/svg+xml">
-    
-    <style>
-        :root {
-            /* Slate/Zinc Color Palette */
-            --bg-color: #f8fafc;
-            --surface-color: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --border: #e2e8f0;
-            --badge-bg: #dcfce7;
-            --badge-text: #166534;
-            --radius: 16px;
-            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            
-            /* Shift Colors */
-            --shift-early: #10b981; /* Emerald */
-            --shift-day: #3b82f6; /* Blue */
-            --shift-late: #f59e0b; /* Amber */
-            --shift-night: #8b5cf6; /* Violet */
-            --shift-default: #64748b;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-color: #0f172a;
-                --surface-color: #1e293b;
-                --text-main: #f8fafc;
-                --text-muted: #94a3b8;
-                --primary: #3b82f6;
-                --primary-hover: #60a5fa;
-                --border: #334155;
-                --badge-bg: #064e3b;
-                --badge-text: #34d399;
-                --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
-            }
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 24px 16px;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 32px;
-        }
-
-        h1 {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            background-color: var(--badge-bg);
-            color: var(--badge-text);
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .badge svg {
-            width: 14px;
-            height: 14px;
-            margin-right: 4px;
-        }
-
-        .bento-box {
-            background-color: var(--surface-color);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px;
-            margin-bottom: 16px;
-            box-shadow: var(--shadow);
-            transition: all 0.2s ease;
-        }
-
-        /* Upload Area */
-        .dropzone {
-            border: 2px dashed var(--primary);
-            border-radius: var(--radius);
-            padding: 48px 24px;
-            text-align: center;
-            cursor: pointer;
-            background-color: rgba(37, 99, 235, 0.05);
-            transition: all 0.2s ease;
-        }
-
-        .dropzone:hover, .dropzone.dragover {
-            background-color: rgba(37, 99, 235, 0.1);
-        }
-
-        .dropzone svg {
-            width: 48px;
-            height: 48px;
-            color: var(--primary);
-            margin-bottom: 16px;
-        }
-
-        .dropzone p {
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .dropzone span {
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
-        /* Forms */
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text-muted);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 12px 16px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-size: 16px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-        }
-
-        /* Flex utilities */
-        .flex { display: flex; }
-        .justify-between { justify-content: space-between; }
-        .align-center { align-items: center; }
-        .gap-2 { gap: 8px; }
-        .gap-4 { gap: 16px; }
-
-        /* Switch */
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 28px;
-        }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: var(--border);
-            transition: .4s;
-            border-radius: 34px;
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 20px;
-            width: 20px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-        input:checked + .slider { background-color: var(--primary); }
-        input:checked + .slider:before { transform: translateX(22px); }
-
-        /* Button */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 16px;
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 2px 4px rgb(37 99 235 / 0.3);
-        }
-        .btn:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
-        .btn:active { transform: translateY(1px); }
-        .btn:disabled { background-color: var(--text-muted); cursor: not-allowed; transform: none; box-shadow: none;}
-
-        /* Install PWA Button */
-        #install-btn {
-            margin-top: 16px;
-            background-color: transparent;
-            border: 1px solid var(--primary);
-            color: var(--primary);
-            padding: 8px 16px;
-            border-radius: 999px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        /* Mapping Item */
-        .mapping-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-        .mapping-code {
-            flex: 0 0 80px;
-            background-color: var(--bg-color);
-            padding: 8px;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 14px;
-            border: 1px solid var(--border);
-        }
-        .mapping-input {
-            flex: 1;
-        }
-
-        /* Timeline Preview */
-        .timeline {
-            max-height: 250px;
-            overflow-y: auto;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px;
-            background-color: var(--bg-color);
-        }
-        .timeline-item {
-            display: flex;
-            align-items: center;
-            padding: 8px;
-            border-bottom: 1px solid var(--border);
-            font-size: 14px;
-        }
-        .timeline-item:last-child { border-bottom: none; }
-        .timeline-date { flex: 0 0 60px; font-weight: 600; }
-        .timeline-time { flex: 1; color: var(--text-muted); }
-        .timeline-badge {
-            padding: 2px 8px;
-            border-radius: 4px;
-            color: white;
-            font-weight: bold;
-            font-size: 12px;
-        }
-
-        .loader {
-            display: none;
-            border: 4px solid var(--border);
-            border-top: 4px solid var(--primary);
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 20px auto;
-        }
-
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        .hidden { display: none !important; }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
-        /* Toast Notification */
-        #toast-container {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            z-index: 9999;
-            pointer-events: none;
-            width: max-content;
-            max-width: 90vw;
-        }
-
-        .toast {
-            background-color: var(--surface-color);
-            color: var(--text-main);
-            padding: 12px 24px;
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--shift-late);
-            font-size: 14px;
-            font-weight: 600;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .toast.error {
-            border-left-color: #ef4444;
-        }
-
-        .toast.success {
-            border-left-color: var(--shift-early);
-        }
-    </style>
+    <link rel="apple-touch-icon" href="./icons/icon-180.png">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles/main.css">
 </head>
 <body>
 
-<div class="container">
-    <header>
+<div id="sw-update-banner" class="update-banner hidden" role="status" aria-live="polite">
+    <span>Eine neue Version der App ist verfügbar.</span>
+    <button type="button" id="sw-update-btn" class="btn-update">Jetzt aktualisieren</button>
+</div>
+
+<div id="app-shell" class="container">
+    <header class="app-header">
         <h1>Dienstplan Konverter</h1>
-        <div class="badge">
-            <svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-            100% Offline & DSGVO-sicher
+        <div class="header-actions">
+            <div class="badge">
+                <svg aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                100% Offline &amp; DSGVO-sicher
+            </div>
+            <button type="button" id="install-btn" class="btn btn-outline btn-pill hidden">App installieren</button>
         </div>
-        <button id="install-btn" class="hidden">App installieren</button>
     </header>
 
     <main>
         <!-- Phase 1: Upload -->
-        <section id="phase1" class="bento-box">
-            <input type="file" id="file-input" accept="application/pdf" class="hidden">
-            <label id="dropzone" class="dropzone" for="file-input" style="display: block; cursor: pointer;">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                <p>PDF hier antippen oder ablegen</p>
-                <span>Unterstützt ATOSS / ASES Dienstpläne</span>
-            </label>
-            
-            <div style="text-align: center;">
-                <button id="open-instructions" style="background:none; border:none; color:var(--primary); font-size:14px; font-weight:600; text-decoration:underline; cursor:pointer; margin-top:16px;">Wie exportiere ich meinen Dienstplan?</button>
+        <section id="phase1" class="bento-box" aria-labelledby="phase1-heading">
+            <h2 id="phase1-heading" class="visually-hidden">Dienstplan PDF hochladen</h2>
+            <div class="file-drop-wrap">
+                <input type="file" id="file-input" accept="application/pdf,.pdf" class="visually-hidden">
+                <label id="dropzone" class="dropzone" for="file-input">
+                    <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <span class="dropzone-title">PDF hier antippen oder ablegen</span>
+                    <span class="dropzone-subtitle">Unterstützt ATOSS / ASES „Salden- und Lohnartenübersicht“</span>
+                </label>
             </div>
-            
-            <div id="loader" class="loader"></div>
-            
-            <div id="debug-area" class="hidden" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
-                <h3 style="font-size: 14px; margin-bottom: 8px; color: var(--text-muted);">Debug-Ansicht: PDF-Rohtext</h3>
-                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Kopiere diesen Text und sende ihn an den Assistenten, damit der Parser korrigiert werden kann.</p>
-                <textarea id="debug-text" style="width: 100%; height: 200px; font-family: monospace; font-size: 11px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-color); color: var(--text-main); resize: vertical;" readonly></textarea>
+
+            <div class="phase1-links">
+                <button type="button" id="open-instructions" class="btn-ghost">Wie exportiere ich meinen Dienstplan?</button>
+            </div>
+
+            <div id="progress-box" class="progress-box hidden">
+                <p id="progress-text">PDF wird vorbereitet...</p>
+                <progress id="parse-progress" max="100" value="0"></progress>
+            </div>
+
+            <div id="error-box" class="error-box hidden" role="alert">
+                <p class="error-box-title">Analyse fehlgeschlagen</p>
+                <p id="error-message" class="error-box-msg"></p>
+            </div>
+
+            <div id="debug-area" class="debug-area hidden">
+                <div class="debug-header">
+                    <h3>Anonymisierte Debug-Ansicht</h3>
+                    <button type="button" id="copy-debug-btn" class="btn btn-secondary btn-sm">Anonymisierte Debug-Daten kopieren</button>
+                </div>
+                <p class="debug-hint">Persönliche Kopfzeilen und Benutzer-IDs wurden automatisch geschwärzt.</p>
+                <label for="debug-text" class="visually-hidden">Anonymisierte Debug-Daten</label>
+                <textarea id="debug-text" class="debug-textarea" readonly></textarea>
             </div>
         </section>
 
-        <!-- Phase 2: Configuration -->
-        <section id="phase2" class="hidden">
-            <div class="bento-box">
-                <h2 style="font-size: 18px; margin-bottom: 16px;">Schicht-Zuordnung</h2>
-                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;">Passe die Namen der erkannten Schichten an. Die App merkt sich deine Eingaben für das nächste Mal.</p>
-                <div id="mapping-container"></div>
+        <!-- Phase 2: Smart-Flow Review & Export -->
+        <section id="phase2" class="hidden" aria-labelledby="phase2-heading">
+            <h2 id="phase2-heading" class="visually-hidden">Dienstplan prüfen und exportieren</h2>
+
+            <!-- Topbar -->
+            <div class="phase2-topbar">
+                <button type="button" id="back-to-upload-btn" class="btn btn-outline btn-sm">&larr; Neuer Plan</button>
+                <div id="month-year-pill" class="month-year-pill">
+                    <label for="month-select" class="visually-hidden">Monat</label>
+                    <select id="month-select"></select>
+                    <label for="year-input" class="visually-hidden">Jahr</label>
+                    <input type="number" id="year-input" min="2000" max="2099" inputmode="numeric">
+                </div>
             </div>
 
-            <div class="bento-box">
-                <h2 style="font-size: 18px; margin-bottom: 16px;">Kalender-Details</h2>
-                
-                <div class="form-group">
-                    <label>Arbeitsort / Klinik (Optional)</label>
-                    <div style="position: relative;">
-                        <input type="text" id="location-input" class="form-control" style="padding-right: 32px;" placeholder="z.B. Station 4, Hauptgebäude">
-                        <button id="clear-location" title="Feld leeren" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); font-size: 18px; font-weight: bold; cursor: pointer; padding: 4px;">&times;</button>
+            <!-- Parser Warnings -->
+            <div id="warnings-box" class="warning-banner hidden" role="status">
+                <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                <ul id="warnings-list"></ul>
+            </div>
+
+            <!-- KPI Bar -->
+            <div id="kpi-bar" class="kpi-bar">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <span class="kpi-label">Dienste</span>
+                        <span id="kpi-shifts" class="kpi-value">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Gesamtstunden</span>
+                        <span id="kpi-hours" class="kpi-value">0 Std</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Bereitschaft (BD)</span>
+                        <span id="kpi-bd" class="kpi-value">0</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Urlaubstage</span>
+                        <span id="kpi-vacation" class="kpi-value">0</span>
                     </div>
                 </div>
-
-                <div class="flex justify-between align-center" style="margin-bottom: 12px; margin-top: 24px;">
-                    <label style="font-weight: 600; margin: 0;">Wecker / Erinnerung</label>
-                    <label class="switch">
-                        <input type="checkbox" id="alarm-toggle">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                <div class="form-group" id="alarm-options" style="opacity: 0.5; pointer-events: none;">
-                    <select id="alarm-time" class="form-control">
-                        <option value="30">30 Minuten vorher</option>
-                        <option value="60">1 Stunde vorher</option>
-                        <option value="120" selected>2 Stunden vorher</option>
-                        <option value="custom">Individuell (Minuten)</option>
-                    </select>
-                    <input type="number" id="alarm-custom" class="form-control hidden" placeholder="Minuten" style="margin-top: 8px;">
-                </div>
+                <div id="kpi-breakdown" class="kpi-breakdown"></div>
             </div>
 
-            <div class="bento-box">
-                <div class="flex justify-between align-center" style="margin-bottom: 12px;">
-                    <h2 style="font-size: 18px;">Vorschau</h2>
-                    <span id="preview-month" class="badge" style="background-color: var(--primary); color: white;"></span>
+            <!-- View Toggle & Add Shift Toolbar -->
+            <div class="roster-toolbar">
+                <div class="segmented-control" role="group" aria-label="Ansicht wählen">
+                    <button type="button" id="view-list-btn" class="segmented-btn" aria-pressed="true">Liste</button>
+                    <button type="button" id="view-calendar-btn" class="segmented-btn" aria-pressed="false">Kalender</button>
                 </div>
-                <div id="stats-container" style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; background: var(--bg-subtle); padding: 12px; border-radius: 8px;"></div>
-                <div id="timeline" class="timeline"></div>
+                <button type="button" id="add-shift-btn" class="btn btn-secondary btn-sm">+ Schicht hinzufügen</button>
             </div>
 
-            <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 12px; padding: 16px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 12px;">
-                <svg style="width:24px; height:24px; color: var(--shift-late); flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                <p style="font-size: 13px; color: var(--text-main); line-height: 1.5; margin: 0;"><strong>Wichtig:</strong> Bitte vergleiche diese Zeiten vor dem Export zwingend noch einmal kurz mit deinem originalen Dienstplan! Bei der automatischen PDF-Erkennung kann es in seltenen Fällen zu Fehlern kommen.</p>
+            <!-- Shift List View -->
+            <div id="shift-list" class="shift-list"></div>
+
+            <!-- Mini-Month-Calendar View -->
+            <div id="calendar-card" class="calendar-card hidden">
+                <div id="calendar-grid" class="calendar-grid"></div>
             </div>
 
-            <button id="export-btn" class="btn">In Kalender exportieren (.ics)</button>
+            <!-- Vacation, TimeOff & Absence Card -->
+            <section id="timeoff-card" class="bento-box hidden" aria-labelledby="timeoff-heading">
+                <div class="card-title-row">
+                    <h2 id="timeoff-heading">Urlaub &amp; Ausgleich</h2>
+                </div>
+
+                <div id="vacation-section" class="timeoff-section hidden">
+                    <div class="toggle-row">
+                        <div class="toggle-label-group">
+                            <label for="include-vacation-toggle" class="toggle-title">Urlaub exportieren</label>
+                            <span class="toggle-desc">Als ganztägigen freien Termin ohne Wecker</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="include-vacation-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <div class="toggle-label-group">
+                            <label for="merge-vacation-toggle" class="toggle-title">Zusammenhängende Urlaubstage bündeln</label>
+                            <span class="toggle-desc">Ein Block statt einzelner Tagestermine</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="merge-vacation-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="vacation-list" class="chip-list"></div>
+                </div>
+
+                <div id="timeoff-section" class="timeoff-section hidden">
+                    <div class="toggle-row">
+                        <div class="toggle-label-group">
+                            <label for="include-timeoff-toggle" class="toggle-title">Ausgleichstage (FA / SA / B--) exportieren</label>
+                            <span class="toggle-desc">Optional als ganztägigen Info-Termin ohne Wecker</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="include-timeoff-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="timeoff-list" class="chip-list"></div>
+                </div>
+
+                <div id="absence-section" class="timeoff-section hidden">
+                    <div class="toggle-label-group">
+                        <span class="toggle-title">Fehlzeiten (nur Info, kein Export)</span>
+                        <span class="toggle-desc">Krankheit, Beschäftigungsverbot oder sonstige Abwesenheiten</span>
+                    </div>
+                    <div id="absence-list" class="chip-list"></div>
+                </div>
+            </section>
+
+            <!-- Collapsible Settings Card -->
+            <section id="settings-card" class="bento-box" aria-labelledby="settings-toggle-btn">
+                <h2 class="settings-toggle-heading">
+                    <button type="button" id="settings-toggle-btn" class="settings-toggle" aria-expanded="false" aria-controls="settings-panel">
+                        <span class="settings-toggle-text">
+                            <span class="settings-toggle-title">Einstellungen &amp; Schichtnamen</span>
+                            <span id="settings-summary" class="settings-summary"></span>
+                        </span>
+                        <svg class="settings-chevron" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                </h2>
+
+                <div id="settings-panel" class="settings-panel hidden">
+                    <div>
+                        <h3 class="settings-subhead">Schicht-Zuordnung</h3>
+                        <p class="settings-help">Passe die Klarnamen der erkannten Kürzel an. Änderungen speichern automatisch.</p>
+                        <div id="mapping-container"></div>
+                        <button type="button" id="reset-mappings-btn" class="btn btn-ghost btn-sm">Standard-Schichtnamen wiederherstellen</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location-input">Arbeitsort / Klinik (Optional)</label>
+                        <div class="input-with-clear">
+                            <input type="text" id="location-input" class="form-control" placeholder="z.B. Station 4, Hauptgebäude">
+                            <button type="button" id="clear-location" class="clear-input-btn" aria-label="Arbeitsort leeren">&times;</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="toggle-row">
+                            <div class="toggle-label-group">
+                                <label for="alarm-toggle" class="toggle-title">Wecker / Erinnerung vor Schichtbeginn</label>
+                                <span class="toggle-desc">Gilt für Schichten und Bereitschaftsdienste</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="alarm-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div id="alarm-options" class="form-group alarm-options-disabled">
+                            <label for="alarm-time">Erinnerungszeit</label>
+                            <select id="alarm-time" class="form-control">
+                                <option value="30">30 Minuten vorher</option>
+                                <option value="60">1 Stunde vorher</option>
+                                <option value="120">2 Stunden vorher</option>
+                                <option value="custom">Individuell (Minuten)</option>
+                            </select>
+                            <label for="alarm-custom" class="visually-hidden">Individuelle Minuten</label>
+                            <input type="number" id="alarm-custom" class="form-control hidden" min="1" max="1440" placeholder="Minuten (z.B. 90)">
+                        </div>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div class="toggle-label-group">
+                            <label for="merge-special-toggle" class="toggle-title">Angrenzenden Bereitschaftsdienst (BD) bündeln</label>
+                            <span class="toggle-desc">Als 1 durchgehenden Termin statt 2 getrennter Termine exportieren</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="merge-special-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div class="toggle-label-group">
+                            <label for="include-code-toggle" class="toggle-title">Kürzel im Kalendertitel anhängen</label>
+                            <span class="toggle-desc">z.B. „Tagdienst [T]“ statt nur „Tagdienst“</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="include-code-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Verification Notice -->
+            <div class="warning-banner">
+                <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                <p style="margin: 0;"><strong>Wichtig:</strong> Bitte vergleiche diese Zeiten vor dem Export noch einmal kurz mit deinem originalen Dienstplan.</p>
+            </div>
         </section>
     </main>
 
-    <footer style="text-align: center; margin-top: 32px; padding-bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px;">
-        <button id="share-btn" class="btn btn-outline" style="width: auto; padding: 12px 24px; font-size: 14px; border-radius: 999px;">
-            <svg style="width:16px;height:16px;margin-right:8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8m-4-6l-4-4m0 0L8 6m4-4v12"></path></svg>
+    <footer class="app-footer">
+        <button type="button" id="share-btn" class="btn btn-outline btn-pill">
+            <svg aria-hidden="true" style="width:1rem;height:1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8m-4-6l-4-4m0 0L8 6m4-4v12"></path></svg>
             App empfehlen
         </button>
-        <a href="#" id="open-legal" style="color: var(--text-muted); font-size: 12px; text-decoration: underline;">Impressum & Datenschutz</a>
+        <button type="button" id="open-legal" class="btn-ghost footer-link">Impressum &amp; Datenschutz</button>
     </footer>
 </div>
 
-<!-- Legal Modal -->
-<div id="legal-modal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px;">
-    <div class="bento-box" style="width: 100%; max-height: 80vh; overflow-y: auto; margin: 0; position: relative;">
-        <button id="close-legal" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-muted); line-height: 1;">&times;</button>
-        <h2 style="font-size: 18px; margin-bottom: 16px;">Impressum & Datenschutz</h2>
-        
-        <h3 style="font-size: 14px; margin-bottom: 4px;">Angaben gemäß § 5 TMG</h3>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Dies ist ein rein privates, nicht-kommerzielles Open-Source-Projekt für Kollegen.<br><strong>Verantwortlich:</strong><br>Nico Merz<br>Am Römertor 6<br>55116 Mainz<br>E-Mail: <a href="mailto:dr.nicomerz@icloud.com" style="color: var(--primary);">dr.nicomerz@icloud.com</a></p>
-
-        <h3 style="font-size: 14px; margin-bottom: 4px;">Datenschutzerklärung</h3>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;"><strong>1. Lokale Verarbeitung (100% Offline):</strong> Diese Web-Anwendung verarbeitet alle Dokumente (PDFs) vollständig offline und ausschließlich im Arbeitsspeicher (RAM) deines lokalen Browsers. Es findet <strong>kein Datentransfer</strong> an Server statt. Es werden keine Dienstpläne ins Internet hochgeladen.<br><br>
-        <strong>2. Web-Hosting:</strong> Die statischen Dateien der App werden über GitHub Pages bereitgestellt. Beim initialen Aufruf der Webseite verarbeitet der Hosting-Anbieter (GitHub Inc.) technisch notwendige Daten (z.B. deine IP-Adresse) zur Auslieferung der Dateien.<br><br>
-        <strong>3. Lokaler Speicher (LocalStorage):</strong> Die App speichert Einstellungen (wie angepasste Schichtnamen oder Wecker-Konfigurationen) lokal auf deinem Gerät im Browser-Speicher, um sie beim nächsten Besuch wiederherzustellen. Diese Daten verlassen das Gerät zu keinem Zeitpunkt.</p>
+<!-- Sticky Bottom Action Bar (Phase 2) -->
+<div id="action-bar" class="action-bar hidden">
+    <div class="action-bar-inner">
+        <div class="action-bar-row">
+            <span id="export-count-label" class="export-count">0 Termine bereit</span>
+            <div class="action-bar-buttons">
+                <button type="button" id="share-ics-btn" class="btn btn-outline btn-sm hidden">Teilen</button>
+                <button type="button" id="export-btn" class="btn">Kalenderdatei speichern (.ics)</button>
+            </div>
+        </div>
+        <div id="export-success-hint" class="export-success-hint hidden" role="status"></div>
     </div>
 </div>
 
 <!-- Instructions Modal -->
-<div id="instructions-modal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px;">
-    <div class="bento-box" style="width: 100%; max-height: 80vh; overflow-y: auto; margin: 0; position: relative;">
-        <button id="close-instructions" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-muted); line-height: 1;">&times;</button>
-        <h2 style="font-size: 18px; margin-bottom: 16px;">So exportierst du den Dienstplan</h2>
-        
-        <ol style="font-size: 14px; color: var(--text-main); margin-bottom: 16px; padding-left: 20px; line-height: 1.6;">
+<dialog id="instructions-modal" class="app-dialog" closedby="any" aria-labelledby="instructions-modal-title">
+    <div class="dialog-body">
+        <div class="dialog-header">
+            <h2 id="instructions-modal-title">So exportierst du den Dienstplan</h2>
+            <button type="button" id="close-instructions" class="dialog-close-btn" aria-label="Dialog schließen">&times;</button>
+        </div>
+        <ol class="dialog-steps">
             <li>Öffne das <strong>Staff Center</strong>.</li>
             <li>Gehe auf <strong>Aktionen</strong>.</li>
             <li>Wähle <strong>Monatsübersicht erzeugen</strong>.</li>
             <li>Wähle das Startdatum und tippe auf <strong>Bericht erzeugen</strong>.</li>
             <li>Gehe zu deinen <strong>Mitteilungen</strong> und öffne den fertigen Bericht (PDF).</li>
-            <li>Tippe auf das <strong>Teilen-Symbol</strong> und dann auf <strong>In Dateien sichern</strong> (speichere es einfach z.B. auf "Auf meinem iPhone").</li>
-            <li>Gehe zurück in diese App, tippe auf das große Upload-Feld und wähle die Datei aus!</li>
+            <li>Tippe auf das <strong>Teilen-Symbol</strong> und dann auf <strong>In Dateien sichern</strong> (z.B. „Auf meinem iPhone“).</li>
+            <li>Gehe zurück in diese App, tippe auf das Upload-Feld und wähle die PDF-Datei aus.</li>
         </ol>
-    </div>
-<!-- iOS Install Modal -->
-<div id="ios-install-modal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: flex-end; justify-content: center;">
-    <div class="bento-box" style="width: 100%; margin: 0; position: relative; padding: 24px 24px 40px 24px; text-align: center; border-radius: 24px 24px 0 0; animation: slideUp 0.3s ease-out;">
-        <button id="close-ios-install" style="position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-muted); line-height: 1;">&times;</button>
-        <h2 style="font-size: 18px; margin-bottom: 12px;">Als App installieren</h2>
-        <p style="font-size: 14px; color: var(--text-main); margin-bottom: 20px;">
-            Installiere den Konverter auf deinem iPhone, um ihn jederzeit <strong>offline</strong> zu nutzen.
-        </p>
-        <div style="font-size: 14px; color: var(--text-main); background: var(--bg-subtle); padding: 16px; border-radius: 12px; margin-bottom: 16px; text-align: left;">
-            <p style="margin-bottom: 12px;">1. Tippe unten im Safari auf das <strong>Teilen-Symbol</strong> <svg style="display:inline; width:16px; height:16px; margin:0 4px; vertical-align:text-bottom;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg></p>
-            <p>2. Scrolle runter und wähle<br><strong>"Zum Home-Bildschirm"</strong> <svg style="display:inline; width:16px; height:16px; margin:0 4px; vertical-align:text-bottom;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg></p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-secondary" data-dialog-close>Verstanden</button>
         </div>
     </div>
-</div>
+</dialog>
 
-<div id="toast-container"></div>
+<!-- Legal Modal -->
+<dialog id="legal-modal" class="app-dialog" closedby="any" aria-labelledby="legal-modal-title">
+    <div class="dialog-body">
+        <div class="dialog-header">
+            <h2 id="legal-modal-title">Impressum &amp; Datenschutz</h2>
+            <button type="button" id="close-legal" class="dialog-close-btn" aria-label="Dialog schließen">&times;</button>
+        </div>
 
-<!-- PDF.js -->
-<script src="lib/pdf.min.js"></script>
-<script>
-    // Configure PDF.js worker
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+        <h3 class="dialog-section-title">Angaben gemäß § 5 TMG</h3>
+        <p class="dialog-text">
+            Dies ist ein rein privates, nicht-kommerzielles Open-Source-Projekt für Kollegen.<br>
+            <strong>Verantwortlich:</strong><br>
+            Nico Merz<br>
+            Am Römertor 6<br>
+            55116 Mainz<br>
+            E-Mail: <a href="mailto:dr.nicomerz@icloud.com">dr.nicomerz@icloud.com</a>
+        </p>
 
-    // State
-    let parsedShifts = [];
-    let shiftYear = new Date().getFullYear();
-    let shiftMonth = new Date().getMonth();
-    let debugText = '';
-    
-    // Default mappings for common ATOSS codes
-    const defaultMappings = {
-        'SIN': 'Spätdienst Intensiv',
-        'SIT': 'Spätdienst Tag',
-        'SRI': 'Regeldienst Intensiv',
-        'SKI': 'Kurzdienst Intensiv',
-        'FIN': 'Frühdienst Intensiv'
-    };
+        <h3 class="dialog-section-title">Datenschutzerklärung</h3>
+        <p class="dialog-text">
+            <strong>1. Lokale Verarbeitung (100% Offline):</strong> Diese Web-Anwendung verarbeitet alle Dokumente (PDFs) vollständig offline und ausschließlich im Arbeitsspeicher (RAM) deines lokalen Browsers. Es findet <strong>kein Datentransfer</strong> an Server statt. Es werden keine Dienstpläne ins Internet hochgeladen.
+        </p>
+        <p class="dialog-text">
+            <strong>2. Web-Hosting:</strong> Die statischen Dateien der App werden über GitHub Pages bereitgestellt. Beim initialen Aufruf der Webseite verarbeitet der Hosting-Anbieter (GitHub Inc.) technisch notwendige Daten (z.B. deine IP-Adresse) zur Auslieferung der Dateien.
+        </p>
+        <p class="dialog-text">
+            <strong>3. Lokaler Speicher (LocalStorage):</strong> Die App speichert Einstellungen (wie angepasste Schichtnamen oder Wecker-Konfigurationen) lokal auf deinem Gerät im Browser-Speicher, um sie beim nächsten Besuch wiederherzustellen. Diese Daten verlassen das Gerät zu keinem Zeitpunkt.
+        </p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-secondary" data-dialog-close>Schließen</button>
+        </div>
+    </div>
+</dialog>
 
-    // DOM Elements
-    const dropzone = document.getElementById('dropzone');
-    const fileInput = document.getElementById('file-input');
-    const loader = document.getElementById('loader');
-    const phase1 = document.getElementById('phase1');
-    const phase2 = document.getElementById('phase2');
-    const mappingContainer = document.getElementById('mapping-container');
-    const locationInput = document.getElementById('location-input');
-    const alarmToggle = document.getElementById('alarm-toggle');
-    const alarmOptions = document.getElementById('alarm-options');
-    const alarmTime = document.getElementById('alarm-time');
-    const alarmCustom = document.getElementById('alarm-custom');
-    const timeline = document.getElementById('timeline');
-    const previewMonth = document.getElementById('preview-month');
-    const exportBtn = document.getElementById('export-btn');
-    const installBtn = document.getElementById('install-btn');
-    const legalModal = document.getElementById('legal-modal');
-    const instructionsModal = document.getElementById('instructions-modal');
-    const iosInstallModal = document.getElementById('ios-install-modal');
+<!-- iOS Install Modal -->
+<dialog id="ios-install-modal" class="app-dialog app-dialog-sheet" closedby="any" aria-labelledby="ios-install-modal-title">
+    <div class="dialog-body">
+        <div class="dialog-header">
+            <h2 id="ios-install-modal-title">Als App installieren</h2>
+            <button type="button" id="close-ios-install" class="dialog-close-btn" aria-label="Dialog schließen">&times;</button>
+        </div>
+        <p class="dialog-text">
+            Installiere den Konverter auf deinem iPhone, um ihn jederzeit <strong>offline</strong> direkt vom Home-Bildschirm zu nutzen.
+        </p>
+        <div class="ios-steps-box">
+            <p style="margin: 0;">
+                1. Tippe in Safari auf das <strong>Teilen-Symbol</strong>
+                <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>.
+            </p>
+            <p style="margin: 0;">
+                2. Scrolle nach unten und wähle <strong>„Zum Home-Bildschirm“</strong>
+                <svg class="inline-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>.
+            </p>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-secondary" data-dialog-close>Schließen</button>
+        </div>
+    </div>
+</dialog>
 
-    // Modals Logic
-    document.getElementById('open-legal').addEventListener('click', (e) => {
-        e.preventDefault();
-        legalModal.classList.remove('hidden');
-    });
-    document.getElementById('close-legal').addEventListener('click', () => {
-        legalModal.classList.add('hidden');
-    });
+<!-- Edit / Add Shift Modal -->
+<dialog id="edit-entry-modal" class="app-dialog app-dialog-sheet" closedby="any" aria-labelledby="edit-modal-title">
+    <div class="dialog-body">
+        <div class="dialog-header">
+            <h2 id="edit-modal-title">Schicht bearbeiten</h2>
+            <button type="button" id="close-edit-modal" class="dialog-close-btn" aria-label="Dialog schließen">&times;</button>
+        </div>
 
-    document.getElementById('open-instructions').addEventListener('click', (e) => {
-        e.preventDefault();
-        instructionsModal.classList.remove('hidden');
-    });
-    document.getElementById('close-instructions').addEventListener('click', () => {
-        instructionsModal.classList.add('hidden');
-    });
-    document.getElementById('close-ios-install').addEventListener('click', () => {
-        iosInstallModal.classList.add('hidden');
-    });
+        <form id="edit-entry-form" class="edit-form">
+            <div class="edit-grid-2">
+                <div class="form-group">
+                    <label for="edit-day">Tag des Monats</label>
+                    <input type="number" id="edit-day" class="form-control" min="1" max="31" required inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <label for="edit-code">Schicht-Kürzel</label>
+                    <input type="text" id="edit-code" class="form-control" maxlength="16" required placeholder="z.B. T, SIN, METN">
+                </div>
+            </div>
 
-    document.getElementById('share-btn').addEventListener('click', () => {
-        if (navigator.share) {
-            navigator.share({
-                title: 'Dienstplan Konverter',
-                text: 'Schau mal, hiermit kannst du deinen Dienstplan (ATOSS) in Sekunden in den Handy-Kalender importieren!',
-                url: window.location.href
-            }).catch(console.error);
-        } else {
-            navigator.clipboard.writeText(window.location.href);
-            showToast('Link kopiert!', 'success');
-        }
-    });
+            <div class="edit-grid-2">
+                <div class="form-group">
+                    <label for="edit-start-time">Beginn</label>
+                    <input type="time" id="edit-start-time" class="form-control" required>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="edit-start-nextday">
+                        <span>+1 Tag</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label for="edit-end-time">Ende</label>
+                    <input type="time" id="edit-end-time" class="form-control" required>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" id="edit-end-nextday">
+                        <span>+1 Tag</span>
+                    </label>
+                </div>
+            </div>
 
-    // PWA Install Logic
-    let deferredPrompt;
-    
-    // Check if already installed
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-    if (!isStandalone) {
-        installBtn.classList.remove('hidden');
-    }
+            <fieldset class="edit-fieldset">
+                <legend>Sonderdienst / Bereitschaft (Optional)</legend>
+                <label class="checkbox-inline" style="margin-bottom: 0.65rem;">
+                    <input type="checkbox" id="edit-bd-enabled">
+                    <span>Bereitschaftsdienst anhängen (z.B. BM)</span>
+                </label>
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-    });
+                <div id="edit-bd-fields" class="edit-bd-fields hidden">
+                    <div class="form-group">
+                        <label for="edit-bd-code">BD-Kürzel</label>
+                        <input type="text" id="edit-bd-code" class="form-control" maxlength="16" value="BM" placeholder="BM">
+                    </div>
+                    <div class="edit-grid-2">
+                        <div class="form-group">
+                            <label for="edit-bd-start-time">BD Beginn</label>
+                            <input type="time" id="edit-bd-start-time" class="form-control">
+                            <label class="checkbox-inline">
+                                <input type="checkbox" id="edit-bd-start-nextday">
+                                <span>+1 Tag</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-bd-end-time">BD Ende</label>
+                            <input type="time" id="edit-bd-end-time" class="form-control">
+                            <label class="checkbox-inline">
+                                <input type="checkbox" id="edit-bd-end-nextday">
+                                <span>+1 Tag</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
 
-    installBtn.addEventListener('click', async () => {
-        if (deferredPrompt) {
-            // Android / Chrome native prompt
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                installBtn.classList.add('hidden');
-            }
-            deferredPrompt = null;
-        } else {
-            // iOS Safari or other browsers that don't support beforeinstallprompt
-            iosInstallModal.classList.remove('hidden');
-        }
-    });
+            <div class="dialog-actions">
+                <button type="button" id="edit-cancel-btn" class="btn btn-outline">Abbrechen</button>
+                <button type="submit" id="edit-save-btn" class="btn">Speichern</button>
+            </div>
+        </form>
+    </div>
+</dialog>
 
-    // Service Worker Registration
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js')
-            .then(reg => console.log('SW registered!', reg))
-            .catch(err => console.log('SW registration failed', err));
-    }
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
 
-
-
-    // Load persisted settings
-    const savedLocation = localStorage.getItem('atoss_location');
-    locationInput.value = savedLocation !== null ? savedLocation : 'Universitätsmedizin Mainz, Langenbeckstraße 1, 55131 Mainz';
-
-    document.getElementById('clear-location').addEventListener('click', () => {
-        locationInput.value = '';
-        locationInput.focus();
-    });
-
-    const savedAlarmActive = localStorage.getItem('atoss_alarm_active');
-    if (savedAlarmActive === 'true') {
-        alarmToggle.checked = true;
-        alarmOptions.style.opacity = '1';
-        alarmOptions.style.pointerEvents = 'auto';
-    } else {
-        alarmToggle.checked = false;
-        alarmOptions.style.opacity = '0.5';
-        alarmOptions.style.pointerEvents = 'none';
-    }
-
-    const savedAlarmTime = localStorage.getItem('atoss_alarm_time');
-    if (savedAlarmTime) {
-        if (['30', '60', '120'].includes(savedAlarmTime)) {
-            alarmTime.value = savedAlarmTime;
-        } else {
-            alarmTime.value = 'custom';
-            alarmCustom.classList.remove('hidden');
-            alarmCustom.value = savedAlarmTime;
-        }
-    }
-
-    // Event Listeners for UI
-    alarmToggle.addEventListener('change', (e) => {
-        if (e.target.checked) {
-            alarmOptions.style.opacity = '1';
-            alarmOptions.style.pointerEvents = 'auto';
-        } else {
-            alarmOptions.style.opacity = '0.5';
-            alarmOptions.style.pointerEvents = 'none';
-        }
-    });
-
-    alarmTime.addEventListener('change', (e) => {
-        if (e.target.value === 'custom') {
-            alarmCustom.classList.remove('hidden');
-        } else {
-            alarmCustom.classList.add('hidden');
-        }
-    });
-
-    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropzone.classList.remove('dragover');
-        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-    });
-    
-    fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length) {
-            handleFile(e.target.files[0]);
-            e.target.value = ''; // Reset input so the same file can be chosen again
-        }
-    });
-
-    // Toast System
-    function showToast(message, type = 'error') {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-        const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
-        toast.textContent = message;
-        container.appendChild(toast);
-        
-        // Trigger reflow for animation
-        void toast.offsetWidth;
-        toast.classList.add('show');
-        
-        setTimeout(() => {
-            toast.classList.remove('show');
-            setTimeout(() => toast.remove(), 300);
-        }, 4000);
-    }
-
-    async function handleFile(file) {
-        try {
-            const isPdfType = file.type && file.type.toLowerCase().includes('pdf');
-            const isPdfExt = file.name && file.name.toLowerCase().endsWith('.pdf');
-            
-            if (!isPdfType && !isPdfExt) {
-                showToast('Bitte eine PDF-Datei hochladen.');
-                return;
-            }
-            
-            dropzone.classList.add('hidden');
-            const debugArea = document.getElementById('debug-area');
-            if (debugArea) debugArea.classList.add('hidden');
-            loader.style.display = 'block';
-
-            let buffer;
-            if (typeof file.arrayBuffer === 'function') {
-                buffer = await file.arrayBuffer();
-            } else {
-                buffer = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(reader.result);
-                    reader.onerror = () => reject(reader.error);
-                    reader.readAsArrayBuffer(file);
-                });
-            }
-            
-            await parsePDF(buffer);
-            showPhase2();
-            showToast('Dienstplan erfolgreich gelesen!', 'success');
-        } catch (err) {
-            console.error(err);
-            if (err.message === "Keine Schichten gefunden") {
-                showToast("Keine Schichten gefunden. Zeige Debug-Ausgabe...", "error");
-                document.getElementById('debug-area').classList.remove('hidden');
-                document.getElementById('debug-text').value = debugText;
-            } else {
-                showToast('Fehler beim Analysieren der PDF.', 'error');
-            }
-            dropzone.classList.remove('hidden');
-        } finally {
-            loader.style.display = 'none';
-        }
-    }
-
-    async function parsePDF(arrayBuffer) {
-        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-        const pdf = await loadingTask.promise;
-        let allItems = [];
-        
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-            const page = await pdf.getPage(pageNum);
-            const textContent = await page.getTextContent();
-            
-            for (const item of textContent.items) {
-                if (item.str.trim() !== '') {
-                    allItems.push({
-                        text: item.str.trim(),
-                        t4: item.transform[4],
-                        t5: item.transform[5],
-                        page: pageNum
-                    });
-                }
-            }
-        }
-
-        debugText = allItems.map(i => `${i.text} (x:${Math.round(i.t4)}, y:${Math.round(i.t5)})`).join('\n');
-        extractShifts(allItems);
-    }
-
-    function extractShifts(allItems) {
-        parsedShifts = [];
-        
-        const fullText = allItems.map(i => i.text).join(' ');
-        const monthNames = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-        const monthRegex = new RegExp(`(${monthNames.join('|')})\\s+(20\\d{2})`, 'i');
-        const mMatch = fullText.match(monthRegex);
-        if (mMatch) {
-            shiftMonth = monthNames.findIndex(m => m.toLowerCase() === mMatch[1].toLowerCase());
-            shiftYear = parseInt(mMatch[2]);
-        }
-
-        // 1. Find all time ranges
-        const times = [];
-        for (const item of allItems) {
-            const match = item.text.match(/^(\d{1,2})\s*[:*.]\s*(\d{2})\s*[-–—−]\s*(\d{1,2})\s*[:*.]\s*(\d{2})$/);
-            if (match) {
-                times.push({
-                    startH: parseInt(match[1], 10),
-                    startM: parseInt(match[2], 10),
-                    endH: parseInt(match[3], 10),
-                    endM: parseInt(match[4], 10),
-                    originalTime: item.text.replace(/[*.]/g, ':'),
-                    t4: item.t4,
-                    t5: item.t5,
-                    page: item.page,
-                    text: item.text
-                });
-            }
-        }
-
-        if (times.length === 0) throw new Error("Keine Schichten gefunden");
-
-        // 2. Determine geometric row and column axis
-        let colAxis = 't4', rowAxis = 't5';
-        if (times.length > 1) {
-            let t4Var = 0, t5Var = 0;
-            const t4Mean = times.reduce((s, t) => s + t.t4, 0) / times.length;
-            const t5Mean = times.reduce((s, t) => s + t.t5, 0) / times.length;
-            times.forEach(t => {
-                t4Var += Math.pow(t.t4 - t4Mean, 2);
-                t5Var += Math.pow(t.t5 - t5Mean, 2);
-            });
-            // The axis with higher variance across times is the row axis
-            if (t4Var > t5Var) { rowAxis = 't4'; colAxis = 't5'; }
-        }
-
-        // 3. Match each time to its Day and Code on the same row
-        for (const time of times) {
-            const rowItems = allItems.filter(i => 
-                i.page === time.page && 
-                Math.abs(i[rowAxis] - time[rowAxis]) < 10
-            );
-            
-            let day = null;
-            // First check if Day + Date is combined (e.g. "Mo 02")
-            const comboMatch = rowItems.find(i => /^(Mo|Di|Mi|Do|Fr|Sa|So|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\.?\s+(\d{1,2})\b/i.test(i.text));
-            if (comboMatch) {
-                day = parseInt(comboMatch.text.match(/\d{1,2}/)[0], 10);
-            } else {
-                // Otherwise correlate independent Weekday and Date
-                const weekdayItem = rowItems.find(i => /^(Mo|Di|Mi|Do|Fr|Sa|So|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\.?$/i.test(i.text));
-                const numbers = rowItems.filter(i => /^\d{1,2}$/.test(i.text));
-                
-                if (weekdayItem && numbers.length > 0) {
-                    numbers.sort((a, b) => Math.abs(a[colAxis] - weekdayItem[colAxis]) - Math.abs(b[colAxis] - weekdayItem[colAxis]));
-                    day = parseInt(numbers[0].text, 10);
-                } else if (numbers.length > 0) {
-                    day = parseInt(numbers[0].text, 10); // fallback
-                }
-            }
-            
-            if (day === null) continue;
-            
-            // Find Shift Code
-            const codes = rowItems.filter(i => /^[A-Z0-9]{2,4}$/.test(i.text) && !/^\d+$/.test(i.text));
-            let code = "Dienst";
-            if (codes.length > 0) {
-                // The code is usually horizontally closest to the time
-                codes.sort((a, b) => Math.abs(a[colAxis] - time[colAxis]) - Math.abs(b[colAxis] - time[colAxis]));
-                code = codes[0].text;
-            }
-            
-            parsedShifts.push({
-                day, code,
-                startH: time.startH, startM: time.startM,
-                endH: time.endH, endM: time.endM,
-                originalTime: time.originalTime
-            });
-        }
-
-        if (parsedShifts.length === 0) throw new Error("Keine Schichten gefunden");
-    }
-
-    function getShiftColor(startH) {
-        if (startH >= 5 && startH < 10) return 'var(--shift-early)';
-        if (startH >= 10 && startH < 14) return 'var(--shift-day)';
-        if (startH >= 14 && startH < 19) return 'var(--shift-late)';
-        if (startH >= 19 || startH < 5) return 'var(--shift-night)';
-        return 'var(--shift-default)';
-    }
-
-    function showPhase2() {
-        phase1.classList.add('hidden');
-        phase2.classList.remove('hidden');
-
-        const monthNames = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-        previewMonth.textContent = `${monthNames[shiftMonth]} ${shiftYear}`;
-
-        // Get counts
-        const codeCounts = {};
-        parsedShifts.forEach(s => {
-            codeCounts[s.code] = (codeCounts[s.code] || 0) + 1;
-        });
-
-        // Load mappings
-        const savedMappings = JSON.parse(localStorage.getItem('atoss_mappings') || '{}');
-        
-        mappingContainer.innerHTML = '';
-        Object.keys(codeCounts).sort().forEach(code => {
-            const count = codeCounts[code];
-            const defaultValue = savedMappings[code] || defaultMappings[code] || '';
-            
-            const div = document.createElement('div');
-            div.className = 'mapping-item';
-            div.innerHTML = `
-                <div class="mapping-code" title="${code}">${code} <span style="font-size:10px;color:var(--text-muted)">(${count}x)</span></div>
-                <input type="text" class="form-control mapping-input" data-code="${code}" value="${defaultValue}" placeholder="Klarnamen eingeben...">
-            `;
-            mappingContainer.appendChild(div);
-        });
-
-        // Render Timeline Preview
-        function renderTimeline() {
-            timeline.innerHTML = '';
-            let early = 0, late = 0, night = 0;
-            
-            parsedShifts.forEach((shift, index) => {
-                const div = document.createElement('div');
-                div.className = 'timeline-item';
-                const color = getShiftColor(shift.startH);
-                
-                if (shift.startH < 10) early++;
-                else if (shift.startH >= 17) night++;
-                else late++;
-                
-                div.innerHTML = `
-                    <div class="timeline-date">${shift.day}.</div>
-                    <div class="timeline-time">${shift.originalTime}</div>
-                    <div class="timeline-badge" style="background-color: ${color}">${shift.code}</div>
-                    <button class="delete-shift-btn" data-index="${index}" style="margin-left:auto; background:none; border:none; color:var(--text-muted); font-size:18px; cursor:pointer; padding: 0 8px;">&times;</button>
-                `;
-                timeline.appendChild(div);
-            });
-            
-            document.querySelectorAll('.delete-shift-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const idx = parseInt(e.target.dataset.index);
-                    parsedShifts.splice(idx, 1);
-                    renderTimeline();
-                });
-            });
-
-            const statsDiv = document.getElementById('stats-container');
-            if (statsDiv) {
-                statsDiv.innerHTML = `<strong>Monats-Statistik:</strong> ${parsedShifts.length} Schichten geplant.<br>
-                Davon ca. ☀️ ${early} Früh, 🏥 ${late} Spät, 🌙 ${night} Nacht.`;
-            }
-        }
-        renderTimeline();
-    }
-
-    exportBtn.addEventListener('click', () => {
-        // Save Settings
-        const mappings = {};
-        document.querySelectorAll('.mapping-input').forEach(input => {
-            mappings[input.dataset.code] = input.value.trim() || input.dataset.code;
-        });
-        
-        const loc = locationInput.value.trim();
-        const isAlarmActive = alarmToggle.checked;
-        let alarmMin = 120;
-        
-        if (isAlarmActive) {
-            if (alarmTime.value === 'custom') {
-                alarmMin = parseInt(alarmCustom.value) || 120;
-            } else {
-                alarmMin = parseInt(alarmTime.value);
-            }
-        }
-
-        localStorage.setItem('atoss_mappings', JSON.stringify(mappings));
-        localStorage.setItem('atoss_location', loc);
-        localStorage.setItem('atoss_alarm_active', isAlarmActive);
-        localStorage.setItem('atoss_alarm_time', alarmTime.value === 'custom' ? alarmMin : alarmTime.value);
-
-        // Generate ICS
-        const icsContent = generateICS(parsedShifts, mappings, loc, alarmMin, isAlarmActive);
-        
-        // Download
-        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        const monthNames = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-        a.download = `Dienstplan_${monthNames[shiftMonth]}_${shiftYear}.ics`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
-        // Button Feedback
-        const originalText = exportBtn.textContent;
-        exportBtn.textContent = '✓ Datei heruntergeladen';
-        exportBtn.style.backgroundColor = 'var(--shift-early)';
-        setTimeout(() => {
-            exportBtn.textContent = originalText;
-            exportBtn.style.backgroundColor = 'var(--primary)';
-        }, 3000);
-    });
-
-    function pad(n) { return n.toString().padStart(2, '0'); }
-
-    function generateICS(shifts, mappings, location, alarmMinutes, alarmActive) {
-        let ics = [
-            'BEGIN:VCALENDAR',
-            'VERSION:2.0',
-            'PRODID:-//Atoss PWA//DE',
-            'CALSCALE:GREGORIAN'
-        ];
-
-        shifts.forEach((shift, index) => {
-            const uid = `${Date.now()}-${index}@atosspwa`;
-            const summary = mappings[shift.code] || shift.code;
-            
-            // Use local dates - ICS without Z implies floating time which is correct here
-            let startObj = new Date(shiftYear, shiftMonth, shift.day, shift.startH, shift.startM);
-            let endObj = new Date(shiftYear, shiftMonth, shift.day, shift.endH, shift.endM);
-            
-            // Overnight check
-            if (endObj <= startObj || (shift.endH === 0 && shift.endM === 0)) {
-                endObj.setDate(endObj.getDate() + 1);
-            }
-            
-            const dtstart = `${startObj.getFullYear()}${pad(startObj.getMonth()+1)}${pad(startObj.getDate())}T${pad(startObj.getHours())}${pad(startObj.getMinutes())}00`;
-            const dtend = `${endObj.getFullYear()}${pad(endObj.getMonth()+1)}${pad(endObj.getDate())}T${pad(endObj.getHours())}${pad(endObj.getMinutes())}00`;
-            const dtstamp = dtstart; // Use shift start time as stamp for simplicity
-
-            ics.push('BEGIN:VEVENT');
-            ics.push(`UID:${uid}`);
-            ics.push(`DTSTAMP:${dtstamp}`);
-            ics.push(`DTSTART:${dtstart}`);
-            ics.push(`DTEND:${dtend}`);
-            ics.push(`SUMMARY:${summary}`);
-            if (location) ics.push(`LOCATION:${location}`);
-            ics.push(`DESCRIPTION:Schicht: ${shift.code}\\nZeit: ${shift.originalTime}`);
-            
-            if (alarmActive) {
-                ics.push('BEGIN:VALARM');
-                ics.push(`TRIGGER:-PT${alarmMinutes}M`);
-                ics.push('ACTION:DISPLAY');
-                ics.push('DESCRIPTION:Dienst beginnt bald');
-                ics.push('END:VALARM');
-            }
-            
-            ics.push('END:VEVENT');
-        });
-
-        ics.push('END:VCALENDAR');
-        return ics.join('\r\n');
-    }
-</script>
-
+<script src="./lib/pdf.min.js"></script>
+<script type="module" src="./src/app.js"></script>
 </body>
 </html>

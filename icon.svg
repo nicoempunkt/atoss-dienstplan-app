@@ -1,4 +1,42 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
-  <rect width='100' height='100' rx='20' fill='#2563eb'/>
-  <text x='50' y='65' font-size='50' text-anchor='middle' fill='white' font-family='sans-serif'>📅</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <clipPath id="card-clip">
+      <rect x="116" y="132" width="280" height="264" rx="40"/>
+    </clipPath>
+  </defs>
+
+  <!-- Rounded blue background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg-grad)"/>
+
+  <!-- White calendar card -->
+  <g clip-path="url(#card-clip)">
+    <rect x="116" y="132" width="280" height="264" fill="#ffffff"/>
+    <rect x="116" y="132" width="280" height="72" fill="#dbeafe"/>
+    <rect x="116" y="202" width="280" height="3" fill="#bfdbfe"/>
+  </g>
+
+  <!-- Calendar binding ring sockets & rings -->
+  <rect x="174" y="142" width="36" height="24" rx="12" fill="#1e40af" opacity="0.25"/>
+  <rect x="302" y="142" width="36" height="24" rx="12" fill="#1e40af" opacity="0.25"/>
+  <rect x="178" y="96" width="28" height="60" rx="14" fill="#ffffff"/>
+  <rect x="306" y="96" width="28" height="60" rx="14" fill="#ffffff"/>
+
+  <!-- Shift pills grid -->
+  <rect x="148" y="230" width="60" height="36" rx="10" fill="#10b981"/>
+  <rect x="226" y="230" width="60" height="36" rx="10" fill="#3b82f6"/>
+  <rect x="304" y="230" width="60" height="36" rx="10" fill="#f59e0b"/>
+
+  <rect x="148" y="284" width="60" height="36" rx="10" fill="#8b5cf6"/>
+  <rect x="226" y="284" width="60" height="36" rx="10" fill="#e2e8f0"/>
+  <rect x="148" y="338" width="60" height="28" rx="10" fill="#e2e8f0"/>
+  <rect x="226" y="338" width="60" height="28" rx="10" fill="#3b82f6"/>
+
+  <!-- Clock accent badge -->
+  <circle cx="364" cy="356" r="70" fill="#ffffff"/>
+  <circle cx="364" cy="356" r="56" fill="#1d4ed8"/>
+  <path d="M364 324 V356 L388 370" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
