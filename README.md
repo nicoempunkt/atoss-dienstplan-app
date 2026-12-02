@@ -1,4 +1,4 @@
-# ATOSS / ASES Dienstplan Konverter PWA
+# DienstSync – ATOSS / ASES Dienstplan PWA
 
 Eine 100 % statische Progressive Web App (PWA) ohne Build-Step auf Basis nativer ES-Module. Konvertiert monatliche ATOSS / ASES Dienstplan-PDFs („Salden- und Lohnartenübersicht“) vollständig offline im Browser in RFC-5545-konforme `.ics`-Kalenderdateien für iOS, Android und Desktop.
 

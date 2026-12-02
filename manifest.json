@@ -1,12 +1,12 @@
 {
-  "name": "Dienstplan Konverter",
-  "short_name": "Dienstplan",
+  "name": "DienstSync – Dienstplan im Kalender",
+  "short_name": "DienstSync",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
-  "description": "Konvertiert ATOSS / ASES Dienstpläne lokal und offline in .ics-Kalenderdateien.",
+  "description": "DienstSync konvertiert ATOSS / ASES Dienstpläne lokal und offline in .ics-Kalenderdateien.",
   "icons": [
     {
       "src": "./icons/icon-192.png",

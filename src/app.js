@@ -1339,8 +1339,8 @@ function initEventListeners() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Dienstplan Konverter',
-          text: 'Konvertiere deinen ATOSS / ASES Dienstplan offline in den Handy-Kalender!',
+          title: 'DienstSync',
+          text: 'Mit DienstSync importierst du deinen ATOSS / ASES Dienstplan in Sekunden offline in den Handy-Kalender!',
           url: window.location.href,
         });
       } catch (err) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atoss-pwa-v2.0.0';
+const CACHE_NAME = 'atoss-pwa-v2.0.1';
 const SHARE_CACHE_NAME = 'atoss-share-temp';
 const SHARED_PDF_KEY = './_shared_pdf';
 
